@@ -35,8 +35,14 @@ fn disambiguate_image_filename(base_name: &str, used_names: &mut HashSet<String>
     }
 
     let path = Path::new(base_name);
-    let stem = path.file_stem().and_then(|s| s.to_str()).unwrap_or("image");
-    let ext = path.extension().and_then(|e| e.to_str()).unwrap_or("");
+    let stem = path
+        .file_stem()
+        .map(|s| s.to_string_lossy())
+        .unwrap_or_else(|| std::borrow::Cow::Borrowed("image"));
+    let ext = path
+        .extension()
+        .map(|e| e.to_string_lossy())
+        .unwrap_or_default();
 
     let mut counter = 1usize;
     loop {
@@ -65,12 +71,16 @@ fn extract_images(book: &Book, out_dir: &Path) -> Result<HashMap<String, String>
 
     for asset in assets {
         let normalized_asset = normalize_asset_path(asset);
-        let base_name = match Path::new(&normalized_asset)
-            .file_name()
-            .and_then(|n| n.to_str())
-        {
-            Some(n) if is_image_filename(n) => n,
-            _ => continue,
+        let base_name = match Path::new(&normalized_asset).file_name() {
+            Some(n) => {
+                let name = n.to_string_lossy();
+                if is_image_filename(&name) {
+                    name.into_owned()
+                } else {
+                    continue;
+                }
+            }
+            None => continue,
         };
 
         let bytes = match book.load_asset(asset) {
@@ -91,7 +101,7 @@ fn extract_images(book: &Book, out_dir: &Path) -> Result<HashMap<String, String>
             img_dir_created = true;
         }
 
-        let final_name = disambiguate_image_filename(base_name, &mut used_names);
+        let final_name = disambiguate_image_filename(&base_name, &mut used_names);
         let dest = img_dir.join(&final_name);
         debug!("Extracting image {:?} -> {:?}", asset, dest);
         fs::write(&dest, bytes)
