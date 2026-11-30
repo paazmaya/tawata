@@ -3,15 +3,13 @@ version: 2.1
 
 orbs:
   # https://circleci.com/developer/orbs/orb/codecov/codecov
-  # TODO: Pin codecov CLI version on upload step
   codecov: codecov/codecov@6.1.0
 
 jobs:
   build:
     docker:
       # https://circleci.com/developer/images/image/cimg/rust
-      # TODO: Pin Docker image to immutable @sha256 digest
-      - image: cimg/rust:1.99
+      - image: cimg/rust:1.99@sha256:bc990fa20ef4af5b0e09c061000b84d873a5bc2900bb00235ff6346e3f86f3f5
 
     working_directory: ~/repo
 
@@ -20,13 +18,17 @@ jobs:
 
       - restore_cache:
           keys:
-            - v1-rust-{{ checksum "Cargo.lock" }}
+            - v2-rust-{{ checksum ".circleci/config.yml" }}-{{ checksum "Cargo.lock" }}
 
       - run:
           name: Install Rust tools
           command: |
             rustup component add clippy rustfmt
-            cargo install cargo-tarpaulin --locked
+            set -o pipefail
+            if ! cargo binstall -V 2>/dev/null | grep -Fxq '1.29.0'; then
+              curl -L --proto '=https' --tlsv1.2 -sSf https://raw.githubusercontent.com/cargo-bins/cargo-binstall/4d49f1d1ac88532b821c23d8f99c7ead3753d536/install-from-binstall-release.sh | BINSTALL_VERSION=1.29.0 bash
+            fi
+            cargo binstall --no-confirm --locked cargo-tarpaulin@0.37.6
 
       - run:
           name: Check formatting
@@ -40,15 +42,19 @@ jobs:
           name: Generate coverage
           command: cargo tarpaulin --out Xml
 
-      - codecov/upload
+      - codecov/upload:
+          version: v11.3.2
+          fail_on_error: false
 
       - save_cache:
           paths:
-            - /usr/local/cargo/registry
-            - /usr/local/cargo/git
-            - /usr/local/cargo/bin
+            - ~/.cargo/registry
+            - ~/.cargo/git
+            - ~/.cargo/bin
+            - ~/.cargo/.crates.toml
+            - ~/.cargo/.crates2.json
             - target
-          key: v1-rust-{{ checksum "Cargo.lock" }}
+          key: v2-rust-{{ checksum ".circleci/config.yml" }}-{{ checksum "Cargo.lock" }}
 
 workflows:
   upload-to-codecov:
