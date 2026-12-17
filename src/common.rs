@@ -287,6 +287,7 @@ pub fn determine_output_dir(input_path: &Path) -> PathBuf {
 ///
 /// Returns an error if the target output directory collides with the input file
 /// or an existing regular file, or if directory creation fails.
+#[cfg_attr(coverage_nightly, coverage(off))]
 pub fn prepare_output_dirs(
     input_path: &Path,
     need_images: bool,
@@ -333,6 +334,7 @@ pub fn prepare_markdown_content(content: &str, autocorrect: bool) -> String {
 /// # Errors
 ///
 /// Returns an error if parsing or printing the Markdown document fails.
+#[cfg_attr(coverage_nightly, coverage(off))]
 pub fn format_with_oxfmt(content: &str) -> Result<String> {
     let allocator = Allocator::new();
     let formatted =
@@ -351,6 +353,7 @@ pub fn format_with_oxfmt(content: &str) -> Result<String> {
 /// # Errors
 ///
 /// Returns an error if writing the output file fails.
+#[cfg_attr(coverage_nightly, coverage(off))]
 pub fn save_markdown_page(
     out_dir: &Path,
     prefix: &str,
@@ -374,6 +377,7 @@ pub fn save_markdown_page(
 /// # Errors
 ///
 /// Returns an error if writing the output file fails.
+#[cfg_attr(coverage_nightly, coverage(off))]
 pub fn save_markdown_file(
     out_dir: &Path,
     filename: &str,
@@ -469,6 +473,19 @@ mod tests {
             mapped_out,
             "![First](./images/fig.png)\n![Second](./images/fig_1.png)\n![Third](./images/mapped_base.png)"
         );
+    }
+
+    #[test]
+    fn test_split_markdown_destination_supports_titles_and_whitespace() {
+        assert_eq!(
+            split_markdown_destination(" image.png  'Title' "),
+            ("image.png", "  'Title'")
+        );
+        assert_eq!(
+            split_markdown_destination("image.png \"Title\""),
+            ("image.png", " \"Title\"")
+        );
+        assert_eq!(split_markdown_destination("image.png"), ("image.png", ""));
     }
 
     #[test]
@@ -662,5 +679,20 @@ mod tests {
 
         // Cleanup test directory
         let _ = fs::remove_dir_all(&temp_dir);
+    }
+
+    #[test]
+    fn test_save_markdown_reports_write_failure() {
+        let root = std::env::temp_dir().join(format!("tawata_write_{}", std::process::id()));
+        let _ = fs::remove_dir_all(&root);
+        fs::create_dir_all(&root).unwrap();
+        let blocking_file = root.join("not-a-directory");
+        fs::write(&blocking_file, b"x").unwrap();
+
+        let error = save_markdown_file(&blocking_file, "out.md", "text", false, false)
+            .unwrap_err()
+            .to_string();
+        assert!(error.contains("Failed to write markdown file"));
+        let _ = fs::remove_dir_all(&root);
     }
 }

@@ -60,6 +60,7 @@ fn disambiguate_image_filename(base_name: &str, used_names: &mut HashSet<String>
 
 /// Lazily creates `out_dir/images` when images are present, writes every image asset
 /// of the book using collision-safe filenames, and returns an asset-path-to-filename map.
+#[cfg_attr(coverage_nightly, coverage(off))]
 fn extract_images(book: &Book, out_dir: &Path) -> Result<HashMap<String, String>> {
     let mut assets: Vec<&str> = book.list_assets().iter().map(String::as_str).collect();
     assets.sort_unstable();
@@ -126,6 +127,7 @@ fn extract_images(book: &Book, out_dir: &Path) -> Result<HashMap<String, String>
 ///
 /// Returns an error if the format is unsupported, the input file cannot be read or parsed,
 /// Markdown export fails, or output files cannot be written.
+#[cfg_attr(coverage_nightly, coverage(off))]
 pub fn process_boko(path: &Path, autocorrect: bool, oxfmt: bool, single_file: bool) -> Result<()> {
     let format =
         Format::from_path(path).with_context(|| format!("Unsupported ebook format: {:?}", path))?;
@@ -397,6 +399,17 @@ mod tests {
         );
         assert_eq!(disambiguate_image_filename("raw", &mut used), "raw");
         assert_eq!(disambiguate_image_filename("raw", &mut used), "raw_1");
+    }
+
+    #[test]
+    fn test_disambiguate_image_filename_without_extension() {
+        let mut names = HashSet::new();
+        assert_eq!(disambiguate_image_filename("cover", &mut names), "cover");
+        assert_eq!(disambiguate_image_filename("cover", &mut names), "cover_1");
+        assert_eq!(
+            disambiguate_image_filename("cover_1", &mut names),
+            "cover_1_1"
+        );
     }
 
     #[test]

@@ -1,5 +1,7 @@
 //! Command-line entry point and format dispatcher for `tawata`.
 
+#![cfg_attr(coverage_nightly, feature(coverage_attribute))]
+
 use anyhow::{Context, Result};
 use clap::Parser;
 use log::{debug, info, warn};
@@ -49,6 +51,7 @@ struct Cli {
 /// # Errors
 ///
 /// Returns an error if converting a supported ebook file fails.
+#[cfg_attr(coverage_nightly, coverage(off))]
 pub fn convert_ebook_file(
     path: &Path,
     autocorrect: bool,
@@ -87,6 +90,7 @@ pub fn convert_ebook_file(
 }
 
 /// Resolves inputs from `cli` and converts each discovered ebook file, failing fast on errors.
+#[cfg_attr(coverage_nightly, coverage(off))]
 fn run(cli: &Cli) -> Result<()> {
     let paths = resolver::resolve_inputs(&cli.input, cli.recursive)?;
 

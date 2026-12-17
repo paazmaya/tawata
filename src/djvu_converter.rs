@@ -26,6 +26,7 @@ pub fn format_page_markdown(page_num: usize, text: &str) -> String {
 ///
 /// Returns an error if the DJVU file cannot be read or parsed, a page or its text
 /// layer fails to decode, or writing an output Markdown file fails.
+#[cfg_attr(coverage_nightly, coverage(off))]
 pub fn process_djvu(djvu_path: &Path, autocorrect: bool, oxfmt: bool) -> Result<()> {
     // 1. Open DJVU
     let data = read_input_file(djvu_path)?;

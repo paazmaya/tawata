@@ -30,5 +30,8 @@ boko = "0.6.0"
 oxc_allocator = "0.157.0"
 oxc_formatter_markdown = { git = "https://github.com/oxc-project/oxc.git", tag = "crates_v0.157.0" }
 
+[lints.rust]
+unexpected_cfgs = { level = "warn", check-cfg = ["cfg(coverage_nightly)"] }
+
 [patch.crates-io]
 oxc_allocator = { git = "https://github.com/oxc-project/oxc.git", tag = "crates_v0.157.0" }
