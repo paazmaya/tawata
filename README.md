@@ -5,6 +5,19 @@
 [![CircleCI](https://circleci.com/gh/paazmaya/tawata.svg?style=svg)](https://circleci.com/gh/paazmaya/tawata)
 [![codecov](https://codecov.io/gh/paazmaya/tawata/branch/main/graph/badge.svg)](https://codecov.io/gh/paazmaya/tawata)
 
+## Background for the project name
+
+The name of the project is for honouring the legacy of a late master, Mr Tawata
+from the Ryukyu archipelago, who contributed to the martial arts that we today
+know as **karate** and **ryukyu kobujutsu**.
+
+There are forms carrying his name, such as "Tawata no Passai" and
+["Tawata no Sai"](https://www.youtube.com/watch?v=YAQlFJIj32E), which both have
+distinctive use of a stance called "nekoashidachi" and sweeping motion related
+to the given stance.
+
+[Read more about why these martial arts are important for me at `karatejukka.fi`.](https://karatejukka.fi)
+
 ```mermaid
 flowchart TD
     Input[Input file / pattern / directory] --> Resolver[Input resolver]
@@ -131,19 +144,6 @@ when the source uses separate styled spans. With `--autocorrect`, Tawata
 rejoins sequences of three or more single-letter tokens (such as `w o r d`) and
 collapses repeated inline spaces while preserving fenced code blocks, inline
 code spans, leading line indentation, and trailing two-space hard line breaks.
-
-## Background for the project name
-
-The name of the project is for honouring the legacy of a late master, Mr Tawata
-from the Ryukyu archipelago, who contributed to the martial arts that we today
-know as **karate** and **ryukyu kobujutsu**.
-
-There are forms carrying his name, such as "Tawata no Passai" and
-["Tawata no Sai"](https://www.youtube.com/watch?v=YAQlFJIj32E), which both have
-distinctive use of a stance called "nekoashidachi" and sweeping motion related
-to the given stance.
-
-[Read more about why these martial arts are important for me at `karatejukka.fi`.](https://karatejukka.fi)
 
 ## Testing
 
